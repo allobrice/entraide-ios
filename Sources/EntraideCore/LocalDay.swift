@@ -40,9 +40,22 @@ public struct LocalDay: Codable, Hashable, Comparable, Sendable, CustomStringCon
         self.init(year: year, month: month, day: day)
     }
 
+    /// Calendrier grégorien dans le fuseau donné (les jours du contrat sont grégoriens,
+    /// quel que soit le calendrier choisi par l'utilisateur).
+    public static func gregorianCalendar(in timeZone: TimeZone) -> Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        return calendar
+    }
+
     /// Jour UTC de l'instant donné.
     public init(date: Date) {
-        let components = Self.utcCalendar.dateComponents([.year, .month, .day], from: date)
+        self.init(date: date, timeZone: TimeZone(identifier: "UTC")!)
+    }
+
+    /// Jour de l'instant donné dans un fuseau (ex. le jour choisi dans un `DatePicker`).
+    public init(date: Date, timeZone: TimeZone) {
+        let components = Self.gregorianCalendar(in: timeZone).dateComponents([.year, .month, .day], from: date)
         self.year = components.year!
         self.month = components.month!
         self.day = components.day!
@@ -56,6 +69,16 @@ public struct LocalDay: Codable, Hashable, Comparable, Sendable, CustomStringCon
     /// Minuit UTC de ce jour.
     public var date: Date {
         Self.utcCalendar.date(from: DateComponents(year: year, month: month, day: day))!
+    }
+
+    /// Minuit de ce jour dans un fuseau (ex. pour un `DatePicker`).
+    public func date(in timeZone: TimeZone) -> Date? {
+        Self.gregorianCalendar(in: timeZone).date(from: DateComponents(year: year, month: month, day: day))
+    }
+
+    /// Nombre de jours de ce jour jusqu'à `other` (négatif si `other` est avant).
+    public func days(until other: LocalDay) -> Int {
+        Self.utcCalendar.dateComponents([.day], from: date, to: other.date).day ?? 0
     }
 
     /// Ce jour décalé de `days` jours (négatif pour reculer).
