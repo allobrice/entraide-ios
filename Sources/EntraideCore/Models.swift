@@ -52,6 +52,8 @@ public struct ItemsResponse: Codable, Sendable { public let items: [Item] }
 public struct ItemDetailResponse: Codable, Sendable {
     public let item: Item
     public let owner: User
+    /// Note du propriétaire (contrat 0.2.0).
+    public let ownerRating: Rating
 }
 public struct MeResponse: Codable, Sendable { public let user: User }
 
